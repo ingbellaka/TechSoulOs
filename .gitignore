@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 
+# Variables de entorno (nunca subir claves secretas)
+.env
+.env.*
+!.env.example
+
+# Respaldos
+*.rar
+*.zip
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -2,35 +2,35 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 
 import LoginView from '../views/LoginView.vue'
-import RecuperarContrasenaView from '../views/RecuperarContrasenaView.vue'
-import RestablecerContrasenaView from '../views/RestablecerContrasenaView.vue'
-import SinPermisoView from '../views/SinPermisoView.vue'
-import MoreView from '../views/MoreView.vue'
+const RecuperarContrasenaView = () => import('../views/RecuperarContrasenaView.vue')
+const RestablecerContrasenaView = () => import('../views/RestablecerContrasenaView.vue')
+const SinPermisoView = () => import('../views/SinPermisoView.vue')
+const MoreView = () => import('../views/MoreView.vue')
 import DashboardView from '../views/DashboardView.vue'
-import ClientesView from '../views/ClientesView.vue'
-import EquiposView from '../views/EquiposView.vue'
-import NuevaOrdenView from '../views/NuevaOrdenView.vue'
-import OrdenesView from '../views/OrdenesView.vue'
-import DetalleOrdenView from '../views/DetalleOrdenView.vue'
-import EditarOrdenView from '../views/EditarOrdenView.vue'
-import InventarioView from '../views/InventarioView.vue'
-import CatalogoServiciosView from '../views/CatalogoServiciosView.vue'
-import VentasView from '../views/VentasView.vue'
-import ComprasView from '../views/ComprasView.vue'
-import OrdenCompraDetalleView from '../views/OrdenCompraDetalleView.vue'
-import CajaView from '../views/CajaView.vue'
-import AgendaView from '../views/AgendaView.vue'
-import TallerView from '../views/TallerView.vue'
-import ControlCalidadView from '../views/ControlCalidadView.vue'
-import CorteCajaView from '../views/CorteCajaView.vue'
-import ConfiguracionView from '../views/ConfiguracionView.vue'
-import GarantiasView from '../views/GarantiasView.vue'
-import ReportesView from '../views/ReportesView.vue'
-import UsuariosView from '../views/UsuariosView.vue'
-import TarifarioView from '../views/TarifarioView.vue'
-import CotizadorView from '../views/CotizadorView.vue'
-import RentabilidadView from '../views/RentabilidadView.vue'
-import FirmaGarantiaPublicaView from '../views/FirmaGarantiaPublicaView.vue'
+const ClientesView = () => import('../views/ClientesView.vue')
+const EquiposView = () => import('../views/EquiposView.vue')
+const NuevaOrdenView = () => import('../views/NuevaOrdenView.vue')
+const OrdenesView = () => import('../views/OrdenesView.vue')
+const DetalleOrdenView = () => import('../views/DetalleOrdenView.vue')
+const EditarOrdenView = () => import('../views/EditarOrdenView.vue')
+const InventarioView = () => import('../views/InventarioView.vue')
+const CatalogoServiciosView = () => import('../views/CatalogoServiciosView.vue')
+const VentasView = () => import('../views/VentasView.vue')
+const ComprasView = () => import('../views/ComprasView.vue')
+const OrdenCompraDetalleView = () => import('../views/OrdenCompraDetalleView.vue')
+const CajaView = () => import('../views/CajaView.vue')
+const AgendaView = () => import('../views/AgendaView.vue')
+const TallerView = () => import('../views/TallerView.vue')
+const ControlCalidadView = () => import('../views/ControlCalidadView.vue')
+const CorteCajaView = () => import('../views/CorteCajaView.vue')
+const ConfiguracionView = () => import('../views/ConfiguracionView.vue')
+const GarantiasView = () => import('../views/GarantiasView.vue')
+const ReportesView = () => import('../views/ReportesView.vue')
+const UsuariosView = () => import('../views/UsuariosView.vue')
+const TarifarioView = () => import('../views/TarifarioView.vue')
+const CotizadorView = () => import('../views/CotizadorView.vue')
+const RentabilidadView = () => import('../views/RentabilidadView.vue')
+const FirmaGarantiaPublicaView = () => import('../views/FirmaGarantiaPublicaView.vue')
 
 /* Módulos desactivados por simplificación (código intacto en src/views, solo
    desconectados del router y del menú). Para reactivar alguno: descomenta su
@@ -95,6 +95,24 @@ router.beforeEach(async (to) => {
   }
   if (Array.isArray(to.meta.roles) && !auth.can(to.meta.roles)) return '/sin-permiso'
   return true
+})
+
+// Tras un despliegue, una pestaña abierta puede pedir archivos que ya no existen.
+// Se recarga una sola vez en la ruta destino para obtener la versión nueva.
+const RECARGA_KEY = 'techsoul:recarga-version'
+let falloCarga = false
+window.addEventListener('vite:preloadError', () => { falloCarga = true })
+
+router.onError((error, to) => {
+  const esFalloCarga = falloCarga || /dynamically imported module|module script failed/i.test(error?.message || '')
+  falloCarga = false
+  if (!esFalloCarga || sessionStorage.getItem(RECARGA_KEY)) return
+  sessionStorage.setItem(RECARGA_KEY, '1')
+  window.location.assign(to.fullPath)
+})
+
+router.afterEach((_to, _from, failure) => {
+  if (!failure) sessionStorage.removeItem(RECARGA_KEY)
 })
 
 export default router
