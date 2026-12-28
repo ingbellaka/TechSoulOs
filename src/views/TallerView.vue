@@ -9,7 +9,9 @@ import { useAuthStore } from '../stores/auth'
 import ControlCalidadView from './ControlCalidadView.vue'
 import OrderCheckout from '../components/orders/OrderCheckout.vue'
 import OrderExpense from '../components/orders/OrderExpense.vue'
-import { tecnicosTechSoul } from '../utils/tecnicos'
+import AsignacionSelect from '../components/orders/AsignacionSelect.vue'
+import { datosAsignacion } from '../utils/asignacion'
+import { listarUsuariosAsignables } from '../services/usuarios-asignables.service'
 import { useRoute } from 'vue-router'
 const route = useRoute()
 const auth = useAuthStore()
@@ -19,6 +21,7 @@ const ordenEnPruebas = ref(null)
 const ordenEnCobro = ref(null)
 const ordenEnGasto = ref(null)
 const asignandoTecnico = ref(null)
+const usuariosAsignables = ref(null)
 const checkoutVersion = ref(0)
 const verTicketTaller = ref(false)
 
@@ -28,17 +31,17 @@ function abrirCobroTaller(orden, ticket = false) {
   checkoutVersion.value++
 }
 
-async function asignarTecnico(orden, evento) {
-  const tecnico = evento.target.value || null
+async function asignarTecnico(orden, asignacion, restaurar) {
+  const { tecnico } = asignacion
   asignandoTecnico.value = orden.id
   try {
-    const { data, error } = await supabase.from('ordenes').update({ tecnico }).eq('id', orden.id).select('id').single()
+    const { data, error } = await supabase.from('ordenes').update(datosAsignacion(asignacion, usuariosAsignables.value)).eq('id', orden.id).select('id').single()
     if (error || !data) throw error || new Error('No se pudo actualizar la orden.')
-    orden.tecnico = tecnico
+    Object.assign(orden, asignacion)
     emit('updated')
     notificar(tecnico ? `Técnico asignado: ${tecnico}.` : 'Orden sin técnico asignado.')
   } catch (error) {
-    evento.target.value = orden.tecnico || ''
+    restaurar()
     notificar(error.message, 'error')
   } finally {
     asignandoTecnico.value = null
@@ -472,9 +475,11 @@ const resumen = computed(() => ({
 
 async function cargar() {
   cargando.value = true
+  usuariosAsignables.value = await listarUsuariosAsignables()
+  const columnaAsignado = usuariosAsignables.value ? 'tecnico_id,' : ''
   const [ordenesRes, citasRes] = await Promise.all([
     (() => {
-      let query = supabase.from('ordenes').select('id,folio,estado,tecnico,garantia_dias,garantia_condiciones,metodo_pago,fecha_entrega,falla_reportada,diagnostico,motivo_no_reparacion,explicacion_no_reparacion,notas_devolucion,fecha_devolucion,trabajo_realizado,costo_total,anticipo,fecha_ingreso,created_at,updated_at,fecha_programada,duracion_estimada_min,clientes(nombre,telefono),equipos(tipo_equipo,marca,modelo),orden_servicios(tipo_servicio,descripcion,precio,orden_visual),orden_produccion(*)')
+      let query = supabase.from('ordenes').select(columnaAsignado + 'id,folio,estado,tecnico,garantia_dias,garantia_condiciones,metodo_pago,fecha_entrega,falla_reportada,diagnostico,motivo_no_reparacion,explicacion_no_reparacion,notas_devolucion,fecha_devolucion,trabajo_realizado,costo_total,anticipo,fecha_ingreso,created_at,updated_at,fecha_programada,duracion_estimada_min,clientes(nombre,telefono),equipos(tipo_equipo,marca,modelo),orden_servicios(tipo_servicio,descripcion,precio,orden_visual),orden_produccion(*)')
       if (props.orderId || route.query.orden) query = query.eq('id',props.orderId || route.query.orden)
       return query
     })()
@@ -1169,11 +1174,7 @@ onBeforeUnmount(() => {
             <div class="card-footer">
               <label class="fixed-tech">
                 <span>Técnico</span>
-                <select class="form-select form-select-sm" :aria-label="'Técnico de ' + orden.folio" :value="orden.tecnico || ''" :disabled="asignandoTecnico !== null" @change="asignarTecnico(orden, $event)">
-                  <option value="">Sin asignar</option>
-                  <option v-if="orden.tecnico && !tecnicosTechSoul.includes(orden.tecnico)" :value="orden.tecnico">{{ orden.tecnico }}</option>
-                  <option v-for="tecnico in tecnicosTechSoul" :key="tecnico">{{ tecnico }}</option>
-                </select>
+                <AsignacionSelect class="form-select-sm" :aria-label="'Técnico de ' + orden.folio" :orden="orden" :usuarios="usuariosAsignables" :disabled="asignandoTecnico !== null" @asignar="(valor, restaurar) => asignarTecnico(orden, valor, restaurar)" />
               </label>
 
               <button v-if="orden.produccion?.corriendo" type="button" class="timer-btn pause"

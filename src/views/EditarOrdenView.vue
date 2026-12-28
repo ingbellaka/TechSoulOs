@@ -1,5 +1,7 @@
 <script setup>
-import { tecnicosTechSoul } from '../utils/tecnicos'
+import AsignacionSelect from '../components/orders/AsignacionSelect.vue'
+import { datosAsignacion } from '../utils/asignacion'
+import { listarUsuariosAsignables } from '../services/usuarios-asignables.service'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { supabase } from '../lib/supabase'
@@ -10,6 +12,7 @@ const route = useRoute()
 const router = useRouter()
 
 const orden = ref(null)
+const usuariosAsignables = ref(null)
 const equipo = ref(null)
 const clienteForm = ref({ nombre: '', telefono: '', whatsapp: '' })
 const clientesDisponibles = ref([])
@@ -80,6 +83,7 @@ function aInputLocal(valor) {
 async function cargar() {
   errorCarga.value = ''
   const id = route.params.id
+  usuariosAsignables.value = await listarUsuariosAsignables()
 
   const { data, error } = await supabase
     .from('ordenes')
@@ -234,7 +238,7 @@ async function guardarCambios() {
         fecha_listo: fechaListoNueva,
         garantia_dias: Number(garantia.value.dias_garantia || 0),
         garantia_condiciones: garantia.value.condiciones,
-        tecnico: orden.value.tecnico,
+        ...datosAsignacion(orden.value, usuariosAsignables.value),
         notas: orden.value.notas,
         fecha_programada: orden.value.fecha_programada ? new Date(orden.value.fecha_programada).toISOString() : null,
         duracion_estimada_min: orden.value.fecha_programada ? Number(orden.value.duracion_estimada_min || 30) : null
@@ -414,11 +418,7 @@ onMounted(cargar)
             <label><span>Falla reportada *</span><textarea v-model="orden.falla_reportada" rows="4" placeholder="Describe lo que indicó el cliente"></textarea></label>
             <label><span>Diagnóstico técnico</span><textarea v-model="orden.diagnostico" rows="5" placeholder="Resultado de las pruebas y causa probable"></textarea></label>
             <label><span>Trabajo realizado</span><textarea v-model="orden.trabajo_realizado" rows="5" placeholder="Refacciones instaladas y procedimiento realizado"></textarea></label>
-            <div class="ts-form-grid"><label><span>Técnico asignado</span><select v-model="orden.tecnico" class="form-select">
-                <option value="">Sin asignar</option>
-                <option v-if="orden.tecnico && !tecnicosTechSoul.includes(orden.tecnico)" :value="orden.tecnico">{{ orden.tecnico }}</option>
-                <option v-for="tecnico in tecnicosTechSoul" :key="tecnico">{{ tecnico }}</option>
-              </select></label><label><span>Notas internas</span><input v-model="orden.notas" placeholder="No visibles para el cliente"></label></div>
+            <div class="ts-form-grid"><label><span>Técnico asignado</span><AsignacionSelect :orden="orden" :usuarios="usuariosAsignables" @asignar="Object.assign(orden, $event)" /></label><label><span>Notas internas</span><input v-model="orden.notas" placeholder="No visibles para el cliente"></label></div>
             <div class="ts-schedule-editor">
               <div><span>Agenda</span><strong>Programación de la reparación</strong><small>Al definir una fecha, esta orden aparecerá automáticamente en Agenda.</small></div>
               <div class="ts-form-grid">

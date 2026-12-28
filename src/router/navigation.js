@@ -20,6 +20,7 @@ export const moduleGroups = [
   {
     label: 'Finanzas',
     items: [
+      { label: 'Comisiones', to: '/comisiones', icon: 'cashcheck' },
       { label: 'Rentabilidad', to: '/rentabilidad', icon: 'profit', roles: ['admin'] }
     ]
   },

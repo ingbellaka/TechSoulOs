@@ -29,6 +29,7 @@ const ReportesView = () => import('../views/ReportesView.vue')
 const UsuariosView = () => import('../views/UsuariosView.vue')
 const TarifarioView = () => import('../views/TarifarioView.vue')
 const CotizadorView = () => import('../views/CotizadorView.vue')
+const ComisionesView = () => import('../views/ComisionesView.vue')
 const RentabilidadView = () => import('../views/RentabilidadView.vue')
 const FirmaGarantiaPublicaView = () => import('../views/FirmaGarantiaPublicaView.vue')
 
@@ -74,6 +75,7 @@ const routes = [
   { path: '/corte-caja', name: 'corteCaja', component: CorteCajaView, meta: { roles: FINANZAS } },
   { path: '/garantias', name: 'garantias', component: GarantiasView, meta: { roles: OPERACION } },
   { path: '/reportes', name: 'reportes', component: ReportesView, meta: { roles: FINANZAS } },
+  { path: '/comisiones', name: 'comisiones', component: ComisionesView, meta: { roles: OPERACION } },
   { path: '/rentabilidad', name: 'rentabilidad', component: RentabilidadView, meta: { roles: SOLO_ADMIN } },
   { path: '/usuarios', name: 'usuarios', component: UsuariosView, meta: { roles: SOLO_ADMIN } },
   { path: '/configuracion', name: 'configuracion', component: ConfiguracionView, meta: { roles: SOLO_ADMIN } },

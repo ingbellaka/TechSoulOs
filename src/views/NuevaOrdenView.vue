@@ -1,5 +1,7 @@
 <script setup>
-import { tecnicosTechSoul } from '../utils/tecnicos'
+import AsignacionSelect from '../components/orders/AsignacionSelect.vue'
+import { datosAsignacion } from '../utils/asignacion'
+import { listarUsuariosAsignables } from '../services/usuarios-asignables.service'
 import { ref, onMounted, computed, watch } from 'vue'
 import { supabase } from '../lib/supabase'
 import { subirEvidencia } from '../lib/storage'
@@ -13,6 +15,7 @@ const citaOrigen = ref(null)
 const cargandoCita = ref(false)
 const errorCita = ref('')
 const clientes = ref([])
+const usuariosAsignables = ref(null)
 const cargando = ref(false)
 const evidenciasRecepcion = ref({})
 const equiposPendientes = ref([])
@@ -96,6 +99,7 @@ const orden = ref({
   garantia_dias: 90,
   garantia_condiciones: 'Garantía de 90 días sobre la reparación realizada. No cubre golpes, humedad, manipulación de terceros ni daños ocasionados por el usuario.',
   tecnico: '',
+  tecnico_id: null,
   notas: '',
   fecha_programada: '',
   duracion_estimada_min: 30,
@@ -488,7 +492,8 @@ async function crearOrdenIndividual(grupo, recepcionRapida) {
     if (errorEquipo) throw errorEquipo
 
     const folio = await generarFolio()
-    const { generar_garantia, ...ordenData } = orden.value
+    const { generar_garantia, tecnico, tecnico_id, ...ordenData } = orden.value
+    Object.assign(ordenData, datosAsignacion({ tecnico, tecnico_id }, usuariosAsignables.value))
     ordenData.costo_total = totalConDescuento.value
     ordenData.trabajo_realizado = descripcionServicios.value
 
@@ -572,7 +577,7 @@ async function crearOrdenIndividual(grupo, recepcionRapida) {
       orden_id: ordenId,
       tipo: 'creacion',
       titulo: 'Orden creada',
-      descripcion: `Se recibió ${equipo.value.marca || ''} ${equipo.value.modelo}`.trim() + (calculoDescuento.value.monto > 0 ? `\nSubtotal: ${moneda(subtotalServicios.value)}. Descuento: ${moneda(calculoDescuento.value.monto)}${descuento.value.tipo === 'porcentaje' ? ` (${descuento.value.valor}%)` : ''}. Total: ${moneda(totalConDescuento.value)}.${descuento.value.motivo.trim() ? ` Motivo: ${descuento.value.motivo.trim()}` : ''}` : ''),
+      descripcion: `Se recibió ${equipo.value.marca || ''} ${equipo.value.modelo}`.trim() + (tecnico ? `\nAsignado a: ${tecnico}.` : '') + (calculoDescuento.value.monto > 0 ? `\nSubtotal: ${moneda(subtotalServicios.value)}. Descuento: ${moneda(calculoDescuento.value.monto)}${descuento.value.tipo === 'porcentaje' ? ` (${descuento.value.valor}%)` : ''}. Total: ${moneda(totalConDescuento.value)}.${descuento.value.motivo.trim() ? ` Motivo: ${descuento.value.motivo.trim()}` : ''}` : ''),
       estado_nuevo: nuevaOrden.estado,
       usuario_id: auth.user?.id || null
     })
@@ -620,7 +625,9 @@ async function cargarCitaOrigen() {
 }
 
 onMounted(async () => {
+  const usuariosPendientes = listarUsuariosAsignables()
   await cargarDatos()
+  usuariosAsignables.value = await usuariosPendientes
   await cargarCitaOrigen()
   cargarTarifario()
   cargarChecklistBase()
@@ -722,6 +729,11 @@ onMounted(async () => {
               <div class="field-block"><label class="form-label">Marca</label><input v-model="equipo.marca" class="form-control" placeholder="Apple, Samsung..."></div>
               <div class="field-block two-span"><label class="form-label">Modelo *</label><input v-model="equipo.modelo" class="form-control" placeholder="iPhone 14 Pro"></div>
               <div class="field-block full"><label class="form-label">¿Qué le sucede? *</label><textarea v-model="orden.falla_reportada" class="form-control issue-input" rows="4" placeholder="Ej. Se mojó en alberca, comenzó a reiniciarse dos horas después y fue conectado a cargar..."></textarea></div>
+            </div>
+
+            <div class="field-block mt-4">
+              <label class="form-label" for="orden-asignado">¿Quién trabajará este equipo?</label>
+              <AsignacionSelect id="orden-asignado" :orden="orden" :usuarios="usuariosAsignables" @asignar="Object.assign(orden, $event)" />
             </div>
 
             <button type="button" class="details-toggle" @click="mostrarDatosEquipo = !mostrarDatosEquipo">
@@ -933,11 +945,6 @@ onMounted(async () => {
             <div v-if="mostrarOpcionesAvanzadas" class="details-panel form-grid three-cols">
               <div class="field-block"><label class="form-label">Generar garantía</label><select v-model="orden.generar_garantia" class="form-select"><option :value="true">Sí, generar garantía</option><option :value="false">Sin garantía</option></select></div>
               <div class="field-block"><label class="form-label">Garantía (días)</label><input v-model.number="orden.garantia_dias" type="number" min="0" class="form-control" :disabled="!orden.generar_garantia"></div>
-              <div class="field-block"><label class="form-label">Técnico / recepción</label><select v-model="orden.tecnico" class="form-select">
-                <option value="">Sin asignar</option>
-                <option v-if="orden.tecnico && !tecnicosTechSoul.includes(orden.tecnico)" :value="orden.tecnico">{{ orden.tecnico }}</option>
-                <option v-for="tecnico in tecnicosTechSoul" :key="tecnico">{{ tecnico }}</option>
-              </select></div>
               <div class="field-block"><label class="form-label">Estado inicial</label><select v-model="orden.estado" class="form-select"><option>Recibido</option><option>Diagnóstico</option><option>Esperando autorización</option><option>Esperando pieza</option><option>En reparación</option><option>Garantía</option><option>Cancelado</option></select></div>
               <div class="field-block two-span"><label class="form-label">Condiciones de garantía</label><textarea v-model="orden.garantia_condiciones" class="form-control" rows="3" :disabled="!orden.generar_garantia"></textarea></div>
               <div class="field-block full"><label class="form-label">Notas internas</label><textarea v-model="orden.notas" class="form-control" rows="2"></textarea></div>
@@ -947,6 +954,7 @@ onMounted(async () => {
               <div><span>Cliente</span><strong>{{ cliente.nombre || 'Pendiente' }}</strong></div>
               <div><span>Equipo</span><strong>{{ [equipo.marca, equipo.modelo].filter(Boolean).join(' ') || 'Pendiente' }}</strong></div>
               <div><span>Falla</span><strong>{{ orden.falla_reportada || 'Pendiente' }}</strong></div>
+              <div><span>Asignado a</span><strong>{{ orden.tecnico || 'Sin asignar' }}</strong></div>
               <div><span>Checklist</span><strong>{{ checklistResumen }}</strong></div>
               <div class="two-span"><span>Servicios</span><strong>{{ descripcionServicios || 'Pendiente' }}</strong></div>
             </div>
@@ -970,6 +978,7 @@ onMounted(async () => {
         <p>{{ cliente.nombre || 'Cliente por seleccionar' }}</p>
         <div class="summary-list">
           <div><span>Tipo</span><strong>{{ equipo.tipo_equipo }}</strong></div>
+          <div><span>Asignado a</span><strong>{{ orden.tecnico || 'Sin asignar' }}</strong></div>
           <div><span>Subtotal</span><strong>{{ moneda(subtotalServicios) }}</strong></div>
           <div v-if="calculoDescuento.monto"><span>Descuento</span><strong>−{{ moneda(calculoDescuento.monto) }}</strong></div>
           <div><span>Total</span><strong>{{ moneda(totalConDescuento) }}</strong></div>

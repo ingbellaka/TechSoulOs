@@ -4,7 +4,8 @@
  * Replace this file with the real Supabase client when the backend is connected.
  */
 
-import { validateCheckout } from '../../utils/checkout.js'
+import { validateCheckout, paymentMethods } from '../../utils/checkout.js'
+import { calcularComisiones, situacionComision } from '../../utils/comisiones.js'
 const DB_KEY = 'techsoul_os_local_db_v2'
 const SESSION_KEY = 'techsoul_os_local_session'
 const FILE_KEY = 'techsoul_os_local_files'
@@ -228,6 +229,24 @@ export const supabase = {
   from(table) { return new QueryBuilder(table) },
   async rpc(name, request) {
     try {
+      if (name === 'listar_usuarios_asignables') {
+        const usuarios = (readDb().perfiles || []).filter(p => p.activo && ['admin', 'recepcion', 'tecnico'].includes(p.rol))
+        return { data: usuarios.map(({ id, nombre, rol }) => ({ id, nombre, rol })), error: null }
+      }
+      if (name === 'listar_comisiones' || name === 'pagar_comisiones') {
+        const db = readDb()
+        const comisiones = calcularComisiones({ ordenes: db.ordenes, movimientos: db.movimientos_caja, equipos: db.equipos })
+        if (name === 'listar_comisiones') return { data: clone(comisiones.sort((a, b) => new Date(b.fecha) - new Date(a.fecha))), error: null }
+        if (!paymentMethods.includes(request.p_metodo)) throw new Error('Método de pago inválido.')
+        const elegidas = comisiones.filter(c => request.p_ordenes.includes(c.orden_id) && situacionComision(c) === 'Por pagar')
+        const total = elegidas.reduce((suma, c) => suma + Math.round(c.comision * 100), 0) / 100
+        if (!elegidas.length || elegidas.length !== request.p_ordenes.length || total !== request.p_total_esperado) throw new Error('Las comisiones cambiaron. Recarga antes de pagar.')
+        for (const c of elegidas) {
+          db.movimientos_caja.push({ id: nextId(db.movimientos_caja), tipo: 'Salida', concepto: `Comisión Emiliano · orden ${c.folio}`, monto: c.comision, metodo_pago: request.p_metodo, referencia_tipo: 'comision', referencia_id: String(c.orden_id), fecha_movimiento: now(), created_at: now() })
+        }
+        writeDb(db)
+        return { data: { cantidad: elegidas.length, total }, error: null }
+      }
       const db = readDb(), order = db.ordenes.find(o => o.id == request.p_orden_id)
       if (!order) throw new Error('Orden no encontrada.')
       if (name === 'cobrar_entregar_orden') {
