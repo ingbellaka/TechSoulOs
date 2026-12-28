@@ -151,6 +151,8 @@ const ordenesPrioritarias = computed(() => {
     .slice(0, 4)
 })
 
+const puedeCobrar = computed(() => auth.can(['admin', 'recepcion']))
+const saldoDe = orden => Math.max(0, Number(orden.costo_total || 0) - Number(orden.anticipo || 0))
 const listosEntrega = computed(() => ordenes.value.filter(o => o.estado === 'Listo').slice(0, 5))
 
 const movimientosHoy = computed(() => movimientos.value.filter(m => mismoDia(m.fecha_movimiento || m.created_at)))
@@ -251,18 +253,17 @@ onMounted(async () => {
         <div class="title-with-icon success-title"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg><h3>Listos para cobrar y entregar</h3><span class="count-bubble success-bubble">{{ listas }}</span></div>
         <router-link to="/taller?estado=Listo">Ver todos →</router-link>
       </header>
-      <div v-if="!listosEntrega.length" class="ready-empty">
-        <svg viewBox="0 0 24 24"><path d="m21 8-9 5-9-5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>
-        <strong>No hay equipos listos pendientes de entrega.</strong>
-        <span>Cuando un equipo esté listo, aparecerá aquí.</span>
-      </div>
-      <div v-else class="ready-list">
-        <router-link v-for="orden in listosEntrega" :key="orden.id" :to="`/ordenes/${orden.id}?entregar=1`" class="ready-row">
-          <span>{{ orden.folio }}</span>
-          <strong>{{ equipoNombre(orden) }}</strong>
-          <span>{{ orden.clientes?.nombre || 'Cliente' }}</span>
-          <span class="ready-status">{{ moneda(Math.max(0,Number(orden.costo_total||0)-Number(orden.anticipo||0))) }} · Cobrar y entregar</span>
-          <svg class="chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+      <div class="ready-list">
+        <router-link v-for="orden in listosEntrega" :key="orden.id" :to="puedeCobrar ? `/ordenes/${orden.id}?entregar=1` : `/ordenes/${orden.id}`" class="ready-row">
+          <div class="ready-info">
+            <strong>{{ equipoNombre(orden) }}</strong>
+            <small>{{ orden.clientes?.nombre || 'Cliente' }} · {{ orden.folio }}</small>
+          </div>
+          <div class="ready-balance" :class="{ 'is-paid': !saldoDe(orden) }">
+            <small>{{ saldoDe(orden) ? 'Por cobrar' : 'Saldo' }}</small>
+            <strong>{{ saldoDe(orden) ? moneda(saldoDe(orden)) : 'Pagado' }}</strong>
+          </div>
+          <span class="ready-action">{{ !puedeCobrar ? 'Ver orden' : saldoDe(orden) ? 'Cobrar y entregar' : 'Entregar' }}</span>
         </router-link>
       </div>
     </article>
@@ -420,8 +421,8 @@ onMounted(async () => {
 .agenda-list { display:grid; }
 .agenda-row { min-height: 62px; display:grid; grid-template-columns: 92px 1fr 110px; align-items:center; gap:12px; border-top:1px solid var(--ts-border); }
 .agenda-row:first-child{border-top:0}.agenda-time{font-size:14px}.agenda-row>div{display:grid;gap:2px}.agenda-row>div strong{font-size:14px}.agenda-row small,.agenda-client{color:var(--ts-muted);font-size:12px}.agenda-client{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.agenda-empty,.ready-empty { min-height: 210px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; text-align:center; color:var(--ts-muted); }
-.agenda-empty svg,.ready-empty svg{width:48px;height:48px;color:#9eb0ca}.agenda-empty strong,.ready-empty strong{color:#345079;font-size:15px}.agenda-empty span,.ready-empty span{font-size:12px}.agenda-empty a{margin-top:9px;padding:10px 16px;border:1px solid #cbd9ee;border-radius:11px;color:#0757e6;font-size:13px;font-weight:800}
+.agenda-empty { min-height: 210px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; text-align:center; color:var(--ts-muted); }
+.agenda-empty svg{width:48px;height:48px;color:#9eb0ca}.agenda-empty strong{color:#345079;font-size:15px}.agenda-empty span{font-size:12px}.agenda-empty a{margin-top:9px;padding:10px 16px;border:1px solid #cbd9ee;border-radius:11px;color:#0757e6;font-size:13px;font-weight:800}
 
 .big-money { display:block; margin-top:8px; font-size:38px; line-height:1; letter-spacing:-.045em; }
 .payment-strip { margin-top:18px; display:grid; grid-template-columns:repeat(3,1fr); background:var(--ts-surface-2); border-radius:13px; padding:13px; }
@@ -429,10 +430,17 @@ onMounted(async () => {
 .cash-subtitle { display:block; margin-top:12px; color:var(--ts-muted); font-size:12px; }
 .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.quick-grid a{min-height:69px;padding:11px 12px;display:flex;align-items:center;gap:10px;border:1px solid var(--ts-border);border-radius:12px;color:var(--ts-text);background:var(--ts-surface)}.quick-grid a:hover{color:#0757e6;border-color:#a9c8ff;background:#f6f9ff}.quick-grid svg{width:24px;height:24px;flex:0 0 24px;color:#0757e6}.quick-grid div{display:grid;gap:2px}.quick-grid strong{font-size:13px}.quick-grid span{font-size:10.5px;color:var(--ts-muted)}
 
-.ready-panel { padding-bottom: 16px; }
-.ready-empty { min-height: 115px; background:linear-gradient(135deg,#f9fbff,#f5f8fd);border-radius:12px; }
 .ready-list { display:grid; }
-.ready-row { min-height:54px;display:grid;grid-template-columns:160px 1.2fr 1fr 95px 20px;align-items:center;gap:12px;color:var(--ts-text);border-top:1px solid var(--ts-border);font-size:13px}.ready-row:first-child{border-top:0}.ready-row>span:first-child{color:#0757e6;font-weight:900}.ready-status{justify-self:start;padding:6px 11px;border-radius:999px;color:#087a46;background:#dff7e9;font-weight:900}
+.ready-row { padding:14px 0; display:grid; grid-template-columns:minmax(0,1fr) auto 170px; align-items:center; gap:20px; color:var(--ts-text); border-top:1px solid var(--ts-border); text-decoration:none; }
+.ready-row:first-child { border-top:0; }
+.ready-info,.ready-balance { min-width:0; display:grid; gap:3px; }
+.ready-info strong { font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ready-info small,.ready-balance small { color:var(--ts-muted); font-size:12px; }
+.ready-balance { text-align:right; }
+.ready-balance strong { font-size:17px; white-space:nowrap; }
+.ready-balance.is-paid strong { color:#0a8a50; }
+.ready-action { min-height:44px; padding:0 16px; display:inline-flex; align-items:center; justify-content:center; border-radius:11px; background:var(--ts-primary); color:#fff; font-size:14px; font-weight:800; white-space:nowrap; }
+.ready-row:hover .ready-action { filter:brightness(.92); }
 .empty-state { min-height:180px;display:grid;place-items:center;color:var(--ts-muted);font-size:14px; }
 
 @media (max-width: 1380px) {
@@ -445,9 +453,9 @@ onMounted(async () => {
   .priority-row{grid-template-columns:1.15fr 1fr 120px 145px 18px}
 }
 @media (max-width: 820px) {
-  .dashboard-header{align-items:flex-start;flex-direction:column}.dashboard-actions{width:100%}.dashboard-actions a{flex:1}.kpi-grid{grid-template-columns:1fr 1fr}.finance-grid{grid-template-columns:1fr}.quick-panel{grid-column:auto}.quick-grid{grid-template-columns:1fr 1fr}.priority-row{grid-template-columns:1fr auto}.priority-client{grid-column:1}.priority-pill{grid-column:2;grid-row:1/3}.priority-date{grid-column:1}.priority-row>.chevron{grid-column:2;grid-row:3}.ready-row{grid-template-columns:1fr 1fr}.ready-row .chevron{display:none}
+  .dashboard-header{align-items:flex-start;flex-direction:column}.dashboard-actions{width:100%}.dashboard-actions a{flex:1}.kpi-grid{grid-template-columns:1fr 1fr}.finance-grid{grid-template-columns:1fr}.quick-panel{grid-column:auto}.quick-grid{grid-template-columns:1fr 1fr}.priority-row{grid-template-columns:1fr auto}.priority-client{grid-column:1}.priority-pill{grid-column:2;grid-row:1/3}.priority-date{grid-column:1}.priority-row>.chevron{grid-column:2;grid-row:3}
 }
 @media (max-width: 560px) {
-  .dashboard-header h2{font-size:30px}.dashboard-header p{font-size:14px}.dashboard-actions{display:grid;grid-template-columns:1fr}.kpi-grid{grid-template-columns:1fr}.kpi-card{min-height:96px}.main-grid,.finance-grid{gap:12px}.panel{padding:16px}.title-with-icon h3{font-size:18px}.agenda-row{grid-template-columns:76px 1fr}.agenda-client{display:none}.quick-grid{grid-template-columns:1fr}.payment-strip{grid-template-columns:1fr;gap:10px}.payment-strip>div{border-left:0;border-top:1px solid var(--ts-border);padding:9px 0}.payment-strip>div:first-child{border-top:0}.ready-row{grid-template-columns:1fr}.ready-status{justify-self:start}
+  .dashboard-header h2{font-size:30px}.dashboard-header p{font-size:14px}.dashboard-actions{display:grid;grid-template-columns:1fr}.kpi-grid{grid-template-columns:1fr}.kpi-card{min-height:96px}.main-grid,.finance-grid{gap:12px}.panel{padding:16px}.title-with-icon h3{font-size:18px}.agenda-row{grid-template-columns:76px 1fr}.agenda-client{display:none}.quick-grid{grid-template-columns:1fr}.payment-strip{grid-template-columns:1fr;gap:10px}.payment-strip>div{border-left:0;border-top:1px solid var(--ts-border);padding:9px 0}.payment-strip>div:first-child{border-top:0}.ready-row{grid-template-columns:minmax(0,1fr) auto;gap:12px}.ready-action{grid-column:1/-1}
 }
 </style>

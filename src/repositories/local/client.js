@@ -21,7 +21,7 @@ const seed = () => ({
     { id: 1, cliente_id: 1, tipo_equipo: 'Celular', marca: 'Apple', modelo: 'iPhone 14 Pro', color: 'Negro', imei_serie: 'DEMO-001', codigo_bloqueo: '', observaciones: 'Equipo de demostración', created_at: now() }
   ],
   ordenes: [
-    { id: 1, folio: 'TS-0001', cliente_id: 1, equipo_id: 1, falla_reportada: 'Pantalla dañada', diagnostico: 'Pendiente de confirmar', trabajo_realizado: '', costo_total: 2500, anticipo: 1000, estado: 'Diagnóstico', tecnico: 'Jorge', notas: 'Orden local de ejemplo', fecha_ingreso: now(), created_at: now(), garantia_dias: 90, garantia_condiciones: 'Garantía en funcionamiento del touch.' }
+    { id: 1, folio: 'TS-0001', cliente_id: 1, equipo_id: 1, falla_reportada: 'Pantalla dañada', diagnostico: 'Pendiente de confirmar', trabajo_realizado: '', costo_total: 2500, anticipo: 1000, estado: 'Diagnóstico', tecnico: '', notas: 'Orden local de ejemplo', fecha_ingreso: now(), created_at: now(), garantia_dias: 90, garantia_condiciones: 'Garantía en funcionamiento del touch.' }
   ],
   checklist_orden: [
     { id: 1, orden_id: 1, item: 'Pantalla y touch', estado: 'No funciona', notas: 'Cristal roto' },
@@ -62,8 +62,7 @@ const seed = () => ({
   ],
   auditoria: [],
   usuarios: [
-    { id: 1, nombre: 'Yuliana Arredondo', email: 'admin@techsoul.local', rol: 'Administrador', activo: true, created_at: now() },
-    { id: 2, nombre: 'Jorge Ortegon', email: 'jorge@techsoul.local', rol: 'Técnico', activo: true, created_at: now() }
+    { id: 1, nombre: 'Yuliana Arredondo', email: 'admin@techsoul.local', rol: 'Administrador', activo: true, created_at: now() }
   ], conversaciones: [], automatizaciones: [], orden_historial: [
     { id: 1, orden_id: 1, tipo: 'creacion', titulo: 'Orden creada', descripcion: 'La orden fue registrada localmente.', estado_anterior: null, estado_nuevo: 'Diagnóstico', usuario_id: 'local-admin', created_at: now() }
   ]
@@ -72,7 +71,12 @@ const seed = () => ({
 function readDb() {
   try {
     const parsed = JSON.parse(localStorage.getItem(DB_KEY) || 'null')
-    if (parsed) return { ...seed(), ...parsed }
+    if (parsed) {
+      // El técnico de ejemplo ya no existe; se quita también de los datos guardados antes.
+      parsed.usuarios = parsed.usuarios?.filter(u => u.email !== 'jorge@techsoul.local') || []
+      parsed.ordenes = parsed.ordenes?.map(o => /^Jorge( Ortegon)?$/.test(o.tecnico || '') && !o.tecnico_id ? { ...o, tecnico: '' } : o) || []
+      return { ...seed(), ...parsed }
+    }
   } catch (_) {}
   const initial = seed()
   localStorage.setItem(DB_KEY, JSON.stringify(initial))
@@ -81,6 +85,11 @@ function readDb() {
 
 function writeDb(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)) }
 function nextId(rows) { return Math.max(0, ...rows.map(r => Number(r.id) || 0)) + 1 }
+// Equivale al disparador ordenes_marcar_etapa de Supabase.
+function marcarEtapa(row, anterior) {
+  if (row.estado === anterior) return row
+  return { ...row, etapa_desde: now(), avisado_en: row.estado === 'Listo' ? row.avisado_en : null }
+}
 function clone(value) { return JSON.parse(JSON.stringify(value)) }
 
 function relationRow(table, row, db) {
@@ -185,6 +194,7 @@ class QueryBuilder {
         const inserted = list.map(item => {
           const row = { id: item.id ?? nextId(rows), created_at: item.created_at || now(), ...clone(item) }
           if (this.table === 'movimientos_caja' && !row.fecha_movimiento) row.fecha_movimiento = now()
+          if (this.table === 'ordenes') Object.assign(row, marcarEtapa(row))
           if (this.table === 'ordenes_compra' && !row.fecha_orden) row.fecha_orden = now()
           if (this.table === 'movimientos_inventario' && !row.fecha_movimiento) row.fecha_movimiento = now()
           return row
@@ -200,6 +210,7 @@ class QueryBuilder {
         rows.forEach((row, index) => {
           if (matches(row)) {
             rows[index] = { ...row, ...clone(this.payload), updated_at: now() }
+            if (this.table === 'ordenes') rows[index] = marcarEtapa(rows[index], row.estado)
             updated.push(rows[index])
           }
         })
@@ -225,7 +236,20 @@ function getSessionValue() {
   try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null') || { user: defaultUser } } catch (_) { return { user: defaultUser } }
 }
 
+// En local, otra pestaña del navegador hace las veces de otra persona.
+function canalLocal() {
+  const escuchas = []
+  const canal = {
+    on(_tipo, _filtro, fn) { escuchas.push(e => { if (e.key === DB_KEY) fn(e) }); return canal },
+    subscribe() { escuchas.forEach(fn => window.addEventListener('storage', fn)); return canal },
+    cerrar() { escuchas.forEach(fn => window.removeEventListener('storage', fn)) }
+  }
+  return canal
+}
+
 export const supabase = {
+  channel: canalLocal,
+  removeChannel(canal) { canal.cerrar() },
   from(table) { return new QueryBuilder(table) },
   async rpc(name, request) {
     try {
@@ -266,9 +290,9 @@ export const supabase = {
         }
         const anterior=order.estado
         order.anticipo=result.paid
-        if(request.p_entregar) {order.estado='Entregado';order.fecha_entrega=now()}
+        if(request.p_entregar) {order.estado='Entregado';order.fecha_entrega=now();Object.assign(order,marcarEtapa(order,anterior))}
         order.updated_at=now()
-        db.orden_historial.push({id:nextId(db.orden_historial),orden_id:order.id,tipo:request.p_entregar?'estado':'pago',titulo:request.p_entregar?'Equipo entregado':'Pago registrado',descripcion:`Pago recibido: $${result.total}. Saldo: $${result.balance}`,estado_anterior:anterior,estado_nuevo:order.estado,created_at:now()})
+        db.orden_historial.push({id:nextId(db.orden_historial),orden_id:order.id,tipo:request.p_entregar?'estado':'pago',titulo:request.p_entregar?'Equipo entregado':'Pago registrado',descripcion:`Pago recibido: $${result.total}. Saldo: $${result.balance}`,estado_anterior:anterior,estado_nuevo:order.estado,usuario_id:getSessionValue().user?.id||null,created_at:now()})
         const response={...order,movimientos_checkout:movements}
         db.operaciones_orden.push({id:request.p_operacion,orden_id:order.id,solicitud:clone(request),resultado:clone(response),created_at:now()})
         writeDb(db)

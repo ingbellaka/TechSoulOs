@@ -20,6 +20,7 @@ const ComprasView = () => import('../views/ComprasView.vue')
 const OrdenCompraDetalleView = () => import('../views/OrdenCompraDetalleView.vue')
 const CajaView = () => import('../views/CajaView.vue')
 const AgendaView = () => import('../views/AgendaView.vue')
+const TableroTallerView = () => import('../views/TableroTallerView.vue')
 const TallerView = () => import('../views/TallerView.vue')
 const ControlCalidadView = () => import('../views/ControlCalidadView.vue')
 const CorteCajaView = () => import('../views/CorteCajaView.vue')
@@ -59,7 +60,12 @@ const routes = [
   { path: '/nueva-orden', name: 'nuevaOrden', component: NuevaOrdenView, meta: { roles: OPERACION } },
   { path: '/ordenes', name: 'ordenes', component: OrdenesView, meta: { roles: OPERACION } },
   { path: '/agenda', name: 'agenda', component: AgendaView, meta: { roles: OPERACION } },
-  { path: '/taller', name: 'taller', component: TallerView, meta: { roles: OPERACION } },
+  {
+    path: '/taller', name: 'taller', component: TableroTallerView, meta: { roles: OPERACION },
+    // Los enlaces a una sola orden conservan la vista con diagnóstico, fotos y pruebas.
+    beforeEnter: to => to.query.orden ? { name: 'seguimientoTaller', params: { id: to.query.orden } } : true
+  },
+  { path: '/taller/:id/seguimiento', name: 'seguimientoTaller', component: TallerView, props: r => ({ orderId: r.params.id }), meta: { roles: OPERACION } },
   { path: '/taller/:id/control', name: 'controlCalidad', component: ControlCalidadView, meta: { roles: OPERACION } },
   { path: '/ordenes/:id', name: 'detalleOrden', component: DetalleOrdenView, meta: { roles: OPERACION } },
   { path: '/ordenes/:id/editar', name: 'editarOrden', component: EditarOrdenView, meta: { roles: OPERACION } },
