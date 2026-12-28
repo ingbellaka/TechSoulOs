@@ -34,7 +34,6 @@ const aviso = ref(null)
 const ultimo = ref(null)
 const arrastrada = ref(null)
 const sobre = ref('')
-/** Los recuadros miden lo que miden sus tarjetas; soltar debajo de uno también cuenta. */
 function columnaEn(evento) {
   const directa = evento.target.closest('[data-columna]')
   if (directa) return directa.dataset.columna
@@ -294,13 +293,13 @@ onBeforeUnmount(() => {
 .buscar{flex:1 1 170px;width:auto;max-width:330px}.tecnicos{width:auto}.recibir{display:inline-flex;align-items:center;font-weight:700}
 .filtro{padding:0 14px;border:1px solid var(--ts-border);border-radius:var(--ts-radius-sm);background:var(--ts-surface);color:var(--ts-text);white-space:nowrap}
 .filtro.alerta b{color:var(--ts-danger)}.filtro[aria-pressed=true]{border-color:var(--ts-primary);background:var(--ts-primary-soft);color:var(--ts-primary);font-weight:700}
-.tablero{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,.62fr);grid-template-rows:minmax(0,1fr);align-items:start;gap:10px}
-.columna{min-width:0;max-height:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid color-mix(in srgb,var(--etapa) 22%,var(--ts-border));border-top:4px solid var(--etapa);border-radius:16px;background:color-mix(in srgb,var(--etapa) 7%,var(--ts-bg));transition:background .15s ease}
+.tablero{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,.62fr);grid-template-rows:minmax(0,1fr);gap:10px}
+.columna{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid color-mix(in srgb,var(--etapa) 22%,var(--ts-border));border-top:4px solid var(--etapa);border-radius:16px;background:color-mix(in srgb,var(--etapa) 7%,var(--ts-bg));transition:background .15s ease}
 .columna.sobre{border-color:var(--etapa);background:color-mix(in srgb,var(--etapa) 20%,var(--ts-bg))}
 .columna h3{margin:0;padding:10px 10px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:46px;font-size:13px;line-height:1.2;letter-spacing:-.01em;font-weight:700}
 .columna h3 b{flex:1;min-width:0}.columna h3 i{flex:none;display:grid;color:var(--tinta)}.columna h3 i svg{width:18px;height:18px}
 .columna h3 span{min-width:26px;padding:2px 7px;border-radius:99px;background:var(--etapa);color:#fff;text-align:center;font-size:12px}
-.lista{flex:0 1 auto;min-height:0;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--etapa) 45%,transparent) transparent;padding:3px 7px 10px;display:flex;flex-direction:column;gap:7px}
+.lista{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--etapa) 45%,transparent) transparent;padding:3px 7px 10px;display:flex;flex-direction:column;gap:7px}
 .columna.entregado:not(.sobre){border-style:dashed;border-top-style:solid;background:transparent}@media(min-width:1200px) and (max-width:1399px){.lista{padding-inline:4px}}
 .columna.entregado h3{padding-inline:7px;gap:3px;font-size:11.5px}.columna.entregado h3 span{min-width:22px;padding-inline:5px}@media(min-width:1200px){.columna.entregado h3 i{display:none}}
 .entregada{flex:none;padding:8px 4px;border:0;border-bottom:1px solid var(--ts-border);background:transparent;color:inherit;text-align:left;font-size:12.5px}
