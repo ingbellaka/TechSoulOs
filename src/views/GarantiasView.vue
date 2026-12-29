@@ -115,7 +115,7 @@ onMounted(cargar)
 </template>
 
 <style scoped>
-.warranty-actions{display:flex!important;flex-direction:column;align-items:flex-start;gap:6px}.warranty-actions small{color:#64748b}.whatsapp-btn{border:0;border-radius:9px;background:#dcfce7;color:#087a3c;padding:7px 9px;font-size:.68rem;font-weight:850;cursor:pointer;white-space:nowrap}.whatsapp-btn:disabled{opacity:.6}.signed-ok{font-size:.72rem;color:#087a3c;background:#dcfce7;padding:6px 8px;border-radius:999px;white-space:nowrap}
+.warranty-actions{display:flex!important;flex-direction:column;align-items:flex-start;gap:6px}.warranty-actions small{color:#64748b}.whatsapp-btn{border:0;border-radius:9px;background:#dcfce7;color:#087a3c;padding:7px 9px;font-size:.75rem;font-weight:850;cursor:pointer;white-space:nowrap}.whatsapp-btn:disabled{opacity:.6}.signed-ok{font-size:.75rem;color:#087a3c;background:#dcfce7;padding:6px 8px;border-radius:999px;white-space:nowrap}
 
 @media (max-width: 900px){
   .ts-metric-strip-four{grid-template-columns:repeat(2,minmax(0,1fr))!important}

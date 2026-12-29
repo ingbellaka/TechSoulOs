@@ -126,7 +126,7 @@ header { margin-bottom: 18px; }
 header > div:first-child, .title > div, .release > div { flex: 1 1 220px; min-width: 0; }
 header span, .title span {
   display: block;
-  font-size: .7rem;
+  font-size: .75rem;
   font-weight: 800;
   letter-spacing: .06em;
   color: var(--ts-primary, #0b43ff);

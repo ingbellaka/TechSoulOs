@@ -11,6 +11,7 @@ import './assets/styles/modules.css'
 import './assets/styles.css'
 import './assets/styles/responsive.css'
 import './assets/styles/redesign.css'
+import './assets/styles/pulido.css'
 
 const app = createApp(App)
 

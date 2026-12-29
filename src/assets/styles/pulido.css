@@ -1,0 +1,100 @@
+/* Ajustes comunes a todas las pantallas. Se carga al final a propósito. */
+
+/* Etiquetas y botones nunca parten una palabra. */
+.cash-type, .status-chip, .ts-status-pill, .ts-stock-pill, .whatsapp-btn, .signed-ok { flex: none; width: max-content; max-width: 100%; white-space: nowrap; overflow-wrap: normal; }
+.cash-type { padding: 3px 11px; font-size: 12.5px; line-height: 1.5; }
+
+/* Un encabezado sin botones no acomoda su texto en fila. */
+.ts-module-header > div:first-child:last-child { display: block; }
+.ts-module-header:has(> div:first-child:last-child) { align-items: flex-start; min-height: 0; }
+
+/* Indicadores: compactos y en una sola fila cuando caben. */
+.ts-mini-metric { min-height: 0; padding: 14px 16px; }
+.ts-mini-metric strong { font-size: clamp(19px, 1.7vw, 25px); overflow-wrap: normal; }
+.ts-mini-metric span { font-size: 12px; letter-spacing: .02em; }
+.ts-mini-metric small { font-size: 12.5px; }
+@media (min-width: 1000px) {
+  .ts-metric-strip-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.cash-summary { padding: 0; border: 0; background: transparent; }
+.ts-metric-positive strong { color: color-mix(in srgb, var(--ts-success) 80%, var(--ts-text)); }
+.ts-metric-negative strong { color: color-mix(in srgb, var(--ts-danger) 80%, var(--ts-text)); }
+
+/* Caja */
+.ts-panel > h3 { margin: 0; padding: 18px 20px 4px; font-size: 17px; }
+.reference-cash-table { border: 0; border-radius: 0; }
+.reference-cash-table th, .reference-cash-table td { padding: 11px 12px; overflow-wrap: break-word; }
+.reference-cash-table th:first-child, .reference-cash-table td:first-child { padding-left: 20px; }
+.reference-cash-table th { color: var(--ts-muted); font-size: 12.5px; white-space: nowrap; }
+.reference-cash-table tbody tr:hover { background: var(--ts-surface-2); }
+@media (min-width: 851px) {
+  .reference-cash-table td:nth-child(3), .reference-cash-table td:nth-child(4) { white-space: nowrap; }
+  .reference-cash-table td:first-child { width: 1%; white-space: nowrap; }
+  .reference-cash-table th:nth-child(5), .reference-cash-table .cash-amount { text-align: right; font-size: 15px; }
+  .reference-cash-table th:nth-child(5) { font-size: 12.5px; }
+  .reference-cash-table .cash-row-actions { width: 1%; }
+  .reference-cash-table .ts-cash-actions { flex-wrap: nowrap; justify-content: flex-end; }
+}
+@media (min-width: 851px) and (max-width: 1150px) {
+  .reference-cash-table th, .reference-cash-table td { padding-inline: 8px; }
+  .reference-cash-table td:first-child { width: 92px; white-space: normal; }
+}
+@media (max-width: 850px) {
+  .reference-cash-table { padding: 0 12px 12px; }
+  .reference-cash-table thead { display: none; }
+  .reference-cash-table tr { padding: 14px; }
+  .reference-cash-table td, .reference-cash-table td:first-child { padding: 3px 0; }
+  .reference-cash-table td:nth-child(2) { order: -2; }
+  .reference-cash-table .cash-amount { order: -1; text-align: right; font-size: 18px; }
+  .reference-cash-table td:nth-child(2)::before, .reference-cash-table .cash-amount::before, .reference-cash-table .cash-row-actions::before { display: none; }
+}
+
+/* Clientes: la lista y la ficha no se pegan al borde. */
+.ts-panel > .customer-directory { padding: 16px; }
+.customer-service-history { margin-top: 14px; }
+
+/* Existencias: una refacción por renglón. */
+@media (min-width: 1100px) {
+  .inventory-rows .ts-product-card { grid-template-columns: auto minmax(0, 1fr) 246px 262px auto; gap: 12px; padding: 14px 16px; }
+  .inventory-rows .ts-product-data { gap: 6px; }
+  .inventory-rows .ts-product-data > div { padding: 8px 6px; text-align: center; }
+  .inventory-rows .ts-product-data dd { white-space: nowrap; }
+  .inventory-rows .inv-stock-actions button { padding: 7px 10px; font-size: 13px; }
+  .inventory-rows .ts-product-card > * { grid-row: 1 !important; }
+  .inventory-rows .ts-product-card-head { grid-column: 1; flex-direction: column; gap: 6px; }
+  .inventory-rows .ts-product-copy { grid-column: 2; }
+  .inventory-rows .ts-product-copy h3, .inventory-rows .ts-product-copy p { white-space: normal; }
+  .inventory-rows .ts-product-data { grid-column: 3; }
+  .inventory-rows .ts-stock-control, .inventory-rows .inv-order-box { grid-column: 4; }
+  .inventory-rows .ts-product-footer { grid-column: 5; margin: 0; padding: 0; border: 0; flex-direction: column; align-items: flex-end; max-width: 130px; text-align: right; }
+}
+
+/* Usuarios */
+.users-table .form-select { min-width: 140px; }
+.users-table th, .users-table .user-identity { white-space: nowrap; overflow-wrap: normal; }
+.users-table .active-cell { text-align: center; }
+
+/* Los enlaces con forma de botón centran su texto igual que los botones. */
+a.ts-action-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* Órdenes: acciones alineadas dentro de la tarjeta. */
+.ts-order-actions { flex-wrap: wrap; }
+.ts-order-actions .ts-action-compact { padding-inline: 12px; }
+.ts-order-actions .ts-more-action { flex: none; }
+.ts-order-card-v2 > .ts-action-secondary { width: 100%; min-height: 40px; margin-top: 12px; justify-content: center; white-space: normal; text-align: center; }
+
+.ts-edit-order-nav small { white-space: normal; }
+
+@media (max-width: 600px) {
+  .sale-status-line { display: grid !important; gap: 10px; }
+  .sale-line-actions > span:first-child { grid-column: 1 / -1; min-height: 0 !important; text-align: left !important; }
+}
+@media (max-width: 700px) {
+  .ts-metric-strip, .ts-metric-strip-four { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .ts-mini-metric strong { font-size: 19px !important; }
+}
+
+/* Garantías: la última columna reserva lugar para su botón. */
+@media (min-width: 1101px) {
+  .ts-data-row:has(> .warranty-actions), .ts-data-table:has(.warranty-actions) .ts-data-head { grid-template-columns: 1fr 1.8fr 1.1fr 1fr .8fr 160px; }
+}

@@ -243,7 +243,7 @@ onMounted(cargarMovimientos)
 
 <style scoped>
 .ts-cash-actions{display:flex;align-items:center;gap:6px;margin-left:4px}
-.ts-cash-action{border:1px solid var(--ts-border,#dbe3ee);background:var(--ts-surface,#fff);color:var(--ts-text,#334155);border-radius:9px;padding:7px 10px;font-size:.72rem;font-weight:750;cursor:pointer;transition:.15s ease}
+.ts-cash-action{border:1px solid var(--ts-border,#dbe3ee);background:var(--ts-surface,#fff);color:var(--ts-text,#334155);border-radius:9px;padding:7px 10px;font-size:.75rem;font-weight:750;cursor:pointer;transition:.15s ease}
 .ts-cash-action:hover{background:var(--ts-soft,#f8fafc);border-color:#94a3b8}
 .ts-cash-action.is-document{color:#175cff;border-color:#bfdbfe;background:#eff6ff}.ts-cash-action.is-document:hover{background:#dbeafe;border-color:#93c5fd}.ts-cash-action.is-danger{color:#b91c1c;border-color:#fecaca;background:#fff}
 .ts-cash-action.is-danger:hover{background:#fef2f2;border-color:#fca5a5}

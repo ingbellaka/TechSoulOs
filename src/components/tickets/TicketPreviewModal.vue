@@ -4,6 +4,7 @@ import html2canvas from 'html2canvas'
 import { jsPDF } from 'jspdf'
 import QRCode from 'qrcode'
 import { asegurarFirmaGarantiaPorOrden, linkFirmaGarantia } from '../../services/garantia-firma.service'
+import { imprimirHtml } from '../../utils/imprimir'
 import { monedaMX, fechaTicket } from '../../utils/tickets'
 
 const props = defineProps({
@@ -13,6 +14,7 @@ const emit = defineEmits(['close'])
 
 const qrFirma = ref('')
 const linkFirma = ref('')
+const imprimiendo = ref(false)
 
 const puedeFirmarDigital = computed(() => props.ticket?.kind === 'service-order' && ['Listo','Entregado'].includes(props.ticket?.status) && props.ticket?.orderId)
 
@@ -33,7 +35,7 @@ function esc(v) {
   return String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;')
 }
 
-function ticketHtml(autoPrint = false, copy = 'client') {
+function ticketHtml(copy = 'client') {
   const t = props.ticket
   if (!t) return ''
   const isServiceOrder = t.kind === 'service-order'
@@ -105,13 +107,15 @@ function ticketHtml(autoPrint = false, copy = 'client') {
     .ticket{width:50mm!important;min-width:50mm!important;max-width:50mm!important;margin-left:auto!important;margin-right:auto!important;padding:2.5mm 0 4mm!important;box-shadow:none!important;transform:none!important;zoom:1!important}
     .no-print{display:none!important}
   }
-  </style></head><body><main class="ticket"><img class="logo" src="${esc(logo)}"><div class="business"><b>${esc(t.business?.name || 'TechSoul')}</b><br>${esc(t.business?.address || '')}<br>${esc(t.business?.phone || '')}</div><div class="title"><h1>${esc(t.title)}</h1>${copyLabel ? `<div class="copy-label">${copyLabel}</div>` : ''}<b>${esc(t.folio)}</b><div>${esc(fechaTicket(t.date))}</div></div>${t.kind === 'service-order' ? `<div class="meta"><span>Nombre</span><b>${esc(t.client)}</b><span>Número</span><b>${esc(t.phone || '—')}</b><span>Modelo</span><b>${esc(t.model || '—')}</b><span>Reparación</span><b>${esc(t.repair || '—')}</b><span>Garantía</span><b>${esc(t.warrantyDays)} días</b></div><div style="margin-top:2mm">${orderTotals}</div>${isTechSoulCopy ? `<div class="conditions compact"><b>ACEPTACIÓN</b><p>El cliente declara haber leído y aceptado las condiciones de servicio y garantía indicadas en su comprobante, correspondientes al folio <strong>${esc(t.folio)}</strong>.</p></div>` : `<div class="conditions"><b>CONDICIONES</b><ul>${condiciones}</ul></div>`}` : `<div class="meta">${t.reference ? `<span>Orden</span><b>${esc(t.reference)}</b>` : ''}<span>Cliente</span><b>${esc(t.client)}</b>${t.phone ? `<span>Teléfono</span><b>${esc(t.phone)}</b>` : ''}${t.equipment ? `<span>Equipo</span><b>${esc(t.equipment)}</b>` : ''}${t.imei ? `<span>IMEI / Serie</span><b>${esc(t.imei)}</b>` : ''}${t.status ? `<span>Estado</span><b>${esc(t.status)}</b>` : ''}</div><div class="section">DETALLE</div><table class="items"><tbody>${lineas}</tbody></table><div style="margin-top:2mm">${orderTotals}</div>${t.paymentMethod ? `<div class="payment"><span>Forma de pago</span><b>${esc(t.paymentMethod)}</b></div>` : ''}${t.warrantyDays > 0 ? `<div class="warranty"><b>Garantía: ${esc(t.warrantyDays)} días</b><br><span>Aplica según las condiciones de la orden de servicio.</span></div>` : ''}`}${t.kind === 'service-order' && qrFirma.value ? `<div class="digital-sign"><b>GARANTÍA DIGITAL</b><img src="${esc(qrFirma.value)}" alt="QR firma digital"><strong>Escanea para revisar y firmar tu garantía</strong><p>La aceptación quedará registrada digitalmente en TechSoul.</p></div>` : ''}<div class="thanks">GRACIAS POR CONFIAR<br>EN TECHSOUL</div><div class="footer">TU EQUIPO, EN BUENAS MANOS</div></main>${autoPrint ? '<script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script>' : ''}</body></html>`
+  </style></head><body><main class="ticket"><img class="logo" src="${esc(logo)}"><div class="business"><b>${esc(t.business?.name || 'TechSoul')}</b><br>${esc(t.business?.address || '')}<br>${esc(t.business?.phone || '')}</div><div class="title"><h1>${esc(t.title)}</h1>${copyLabel ? `<div class="copy-label">${copyLabel}</div>` : ''}<b>${esc(t.folio)}</b><div>${esc(fechaTicket(t.date))}</div></div>${t.kind === 'service-order' ? `<div class="meta"><span>Nombre</span><b>${esc(t.client)}</b><span>Número</span><b>${esc(t.phone || '—')}</b><span>Modelo</span><b>${esc(t.model || '—')}</b><span>Reparación</span><b>${esc(t.repair || '—')}</b><span>Garantía</span><b>${esc(t.warrantyDays)} días</b></div><div style="margin-top:2mm">${orderTotals}</div>${isTechSoulCopy ? `<div class="conditions compact"><b>ACEPTACIÓN</b><p>El cliente declara haber leído y aceptado las condiciones de servicio y garantía indicadas en su comprobante, correspondientes al folio <strong>${esc(t.folio)}</strong>.</p></div>` : `<div class="conditions"><b>CONDICIONES</b><ul>${condiciones}</ul></div>`}` : `<div class="meta">${t.reference ? `<span>Orden</span><b>${esc(t.reference)}</b>` : ''}<span>Cliente</span><b>${esc(t.client)}</b>${t.phone ? `<span>Teléfono</span><b>${esc(t.phone)}</b>` : ''}${t.equipment ? `<span>Equipo</span><b>${esc(t.equipment)}</b>` : ''}${t.imei ? `<span>IMEI / Serie</span><b>${esc(t.imei)}</b>` : ''}${t.status ? `<span>Estado</span><b>${esc(t.status)}</b>` : ''}</div><div class="section">DETALLE</div><table class="items"><tbody>${lineas}</tbody></table><div style="margin-top:2mm">${orderTotals}</div>${t.paymentMethod ? `<div class="payment"><span>Forma de pago</span><b>${esc(t.paymentMethod)}</b></div>` : ''}${t.warrantyDays > 0 ? `<div class="warranty"><b>Garantía: ${esc(t.warrantyDays)} días</b><br><span>Aplica según las condiciones de la orden de servicio.</span></div>` : ''}`}${t.kind === 'service-order' && qrFirma.value ? `<div class="digital-sign"><b>GARANTÍA DIGITAL</b><img src="${esc(qrFirma.value)}" alt="QR firma digital"><strong>Escanea para revisar y firmar tu garantía</strong><p>La aceptación quedará registrada digitalmente en TechSoul.</p></div>` : ''}<div class="thanks">GRACIAS POR CONFIAR<br>EN TECHSOUL</div><div class="footer">TU EQUIPO, EN BUENAS MANOS</div></main></body></html>`
 }
 
-function abrirDocumento(autoPrint = true, copy = 'client') {
-  const w = window.open('', '_blank', 'width=520,height=780')
-  if (!w) return alert('Permite ventanas emergentes para imprimir el ticket.')
-  w.document.open(); w.document.write(ticketHtml(autoPrint, copy)); w.document.close()
+async function imprimir(copy = 'client') {
+  if (!props.ticket || imprimiendo.value) return
+  imprimiendo.value = true
+  try { await imprimirHtml(ticketHtml(copy)) }
+  catch (error) { console.error(error); alert('No se pudo imprimir el ticket. Intenta nuevamente.') }
+  finally { imprimiendo.value = false }
 }
 
 function normalizarWhatsApp(numero) {
@@ -164,11 +168,11 @@ async function pdf() {
 }
 
 function imprimirCliente() {
-  abrirDocumento(true, 'client')
+  imprimir('client')
 }
 
 function imprimirTechSoul() {
-  abrirDocumento(true, 'techsoul')
+  imprimir('techsoul')
 }
 
 async function whatsapp() {

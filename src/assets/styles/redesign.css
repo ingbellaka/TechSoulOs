@@ -131,7 +131,7 @@
 .priority-identity {display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
 .op-dashboard .priority-row .priority-pill {
   grid-column:auto;grid-row:auto;white-space:normal;max-width:100%;
-  overflow-wrap:anywhere;padding:.3rem .55rem;font-size:.74rem;
+  overflow-wrap:anywhere;padding:.3rem .55rem;font-size:.75rem;
 }
 .op-dashboard .priority-pill.is-pending {background:#fff0c6;color:#713e09}
 .op-dashboard .priority-pill.is-ready {background:#cbf4e8;color:#065f52}

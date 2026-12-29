@@ -511,10 +511,10 @@ onMounted(cargar)
 <style scoped>
 
 .ts-edit-toast{position:fixed;top:20px;right:20px;z-index:1200;width:min(390px,calc(100vw - 28px));display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:12px;padding:14px 14px;border:1px solid #d0d5dd;border-radius:16px;background:#fff;box-shadow:0 18px 48px rgba(15,23,42,.18);color:#101828}.ts-edit-toast.is-success{border-color:#abefc6}.ts-edit-toast.is-error{border-color:#fecdca}.ts-edit-toast-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#ecfdf3;color:#067647;font-weight:900}.ts-edit-toast.is-error .ts-edit-toast-icon{background:#fef3f2;color:#b42318}.ts-edit-toast>div:nth-child(2){display:grid;gap:2px}.ts-edit-toast strong{font-size:.9rem}.ts-edit-toast span{font-size:.78rem;color:#667085;line-height:1.35}.ts-edit-toast button{border:0;background:transparent;font-size:1.35rem;color:#667085;cursor:pointer}.ts-toast-enter-active,.ts-toast-leave-active{transition:.2s ease}.ts-toast-enter-from,.ts-toast-leave-to{opacity:0;transform:translateY(-8px)}
-.ts-confirm-backdrop{position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.52);backdrop-filter:blur(3px)}.ts-confirm-modal{width:min(480px,100%);padding:24px;border:1px solid #e4e7ec;border-radius:22px;background:#fff;box-shadow:0 24px 70px rgba(15,23,42,.28)}.ts-confirm-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:#fff4ed;color:#c4320a;font-size:1.2rem;font-weight:900;margin-bottom:16px}.ts-confirm-copy>span{display:block;margin-bottom:5px;color:#2563eb;font-size:.68rem;font-weight:900;letter-spacing:.13em}.ts-confirm-copy h2{margin:0 0 8px;font-size:1.45rem;line-height:1.15;color:#101828}.ts-confirm-copy p{margin:0;color:#344054;font-size:.92rem;line-height:1.5}.ts-confirm-copy small{display:block;margin-top:10px;padding:11px 12px;border-radius:12px;background:#f8fafc;color:#667085;font-size:.78rem;line-height:1.45}.ts-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}.ts-confirm-actions button{min-height:48px}
+.ts-confirm-backdrop{position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.52);backdrop-filter:blur(3px)}.ts-confirm-modal{width:min(480px,100%);padding:24px;border:1px solid #e4e7ec;border-radius:22px;background:#fff;box-shadow:0 24px 70px rgba(15,23,42,.28)}.ts-confirm-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:#fff4ed;color:#c4320a;font-size:1.2rem;font-weight:900;margin-bottom:16px}.ts-confirm-copy>span{display:block;margin-bottom:5px;color:#2563eb;font-size:.75rem;font-weight:900;letter-spacing:.13em}.ts-confirm-copy h2{margin:0 0 8px;font-size:1.45rem;line-height:1.15;color:#101828}.ts-confirm-copy p{margin:0;color:#344054;font-size:.92rem;line-height:1.5}.ts-confirm-copy small{display:block;margin-top:10px;padding:11px 12px;border-radius:12px;background:#f8fafc;color:#667085;font-size:.78rem;line-height:1.45}.ts-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}.ts-confirm-actions button{min-height:48px}
 @media(max-width:680px){.ts-edit-toast{top:12px;right:14px;left:14px;width:auto}.ts-confirm-modal{padding:20px;border-radius:20px}.ts-confirm-actions{grid-template-columns:1fr}.ts-confirm-actions .ts-action-primary{grid-row:1}.ts-confirm-actions .ts-action-secondary{grid-row:2}}
 
-.ts-schedule-editor{margin-top:4px;padding:16px;border:1px solid var(--ts-border,#e2e8f0);border-radius:15px;background:var(--ts-soft,#f8fafc)}.ts-schedule-editor>div:first-child{display:flex;flex-direction:column;margin-bottom:12px}.ts-schedule-editor>div:first-child>span{font-size:.68rem;font-weight:850;text-transform:uppercase;color:#2563eb}.ts-schedule-editor>div:first-child>strong{font-size:.9rem;margin:3px 0}.ts-schedule-editor>div:first-child>small{font-size:.75rem;color:#667085}
+.ts-schedule-editor{margin-top:4px;padding:16px;border:1px solid var(--ts-border,#e2e8f0);border-radius:15px;background:var(--ts-soft,#f8fafc)}.ts-schedule-editor>div:first-child{display:flex;flex-direction:column;margin-bottom:12px}.ts-schedule-editor>div:first-child>span{font-size:.75rem;font-weight:850;text-transform:uppercase;color:#2563eb}.ts-schedule-editor>div:first-child>strong{font-size:.9rem;margin:3px 0}.ts-schedule-editor>div:first-child>small{font-size:.75rem;color:#667085}
 
 .ts-finance-panel { min-height: auto; }
 .ts-finance-heading { margin-bottom: 22px; }
@@ -525,7 +525,7 @@ onMounted(cargar)
 .ts-payment-title > div { display:grid; gap:3px; }
 .ts-payment-title strong { font-size:.86rem; color:var(--ts-text,#101828); }
 .ts-payment-title small { color:#667085; font-size:.76rem; }
-.ts-payment-current { flex:0 0 auto; padding:6px 10px; border-radius:999px; background:#eff6ff; color:#2563eb; font-size:.72rem; font-weight:800; }
+.ts-payment-current { flex:0 0 auto; padding:6px 10px; border-radius:999px; background:#eff6ff; color:#2563eb; font-size:.75rem; font-weight:800; }
 .ts-payment-method-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:14px; }
 .ts-payment-method-options button { min-height:50px; display:flex; align-items:center; justify-content:center; gap:8px; border:1px solid #d0d5dd; border-radius:13px; background:#fff; color:#344054; font:inherit; font-size:.82rem; font-weight:750; cursor:pointer; transition:.18s ease; }
 .ts-payment-method-options button:hover { border-color:#98a2b3; background:#f9fafb; }
@@ -548,11 +548,11 @@ onMounted(cargar)
   .ts-payment-title { align-items:flex-start; }
   .ts-payment-current { display:none; }
   .ts-payment-method-options { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
-  .ts-payment-method-options button { min-height:62px; padding:8px 5px; flex-direction:column; gap:4px; font-size:.72rem; text-align:center; }
+  .ts-payment-method-options button { min-height:62px; padding:8px 5px; flex-direction:column; gap:4px; font-size:.75rem; text-align:center; }
   .ts-payment-icon { width:26px; height:26px; }
   .ts-finance-balance-card { padding:16px; }
   .ts-finance-balance-card > div:first-child > strong { font-size:1.65rem; }
-  .ts-finance-note { margin-top:12px; font-size:.73rem; }
+  .ts-finance-note { margin-top:12px; font-size:.75rem; }
 }
 
 @media (max-width: 680px) {
